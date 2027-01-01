@@ -6,6 +6,7 @@ import { useRef } from "react";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 
 
+
 export default function Order() {
   const [type, setType] = useState<keyof typeof rules>("salon");
   const [name, setName] = useState("My Business");
@@ -17,6 +18,9 @@ const [address, setAddress] = useState("");
 const [images, setImages] = useState<string[]>([]);
 const [token, setToken] = useState("");
 const captcha = useRef<TurnstileInstance>(null);
+const [note, setNote] = useState("");
+const [changes, setChanges] = useState<any>({});
+const [busy, setBusy] = useState(false);
 
   function updateItem(index: number, field: "name" | "price", value: string) {
     setItems(items.map((item, i) =>
@@ -35,6 +39,22 @@ setToken("");
   const data = await res.json();
   if (res.ok) setImages((old) => [...old, data.url]);
   else alert(data.error);
+}
+async function applyNote() {
+  setBusy(true);
+  const res = await fetch("/api/ai", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ note, token }),
+  });
+  captcha.current?.reset();
+  setToken("");
+  const data = await res.json();
+  setBusy(false);
+  if (!res.ok) return alert(data.error);
+  setChanges(data);
+  if (data.template) setTemplate(data.template);
+  if (data.unsupported) alert("Needs custom work: " + data.unsupported);
 }
   async function submit() {
   const res = await fetch("/api/orders", {
@@ -55,8 +75,15 @@ setToken("");
     sections: base.sections.map((s) =>
   s.type === "services" ? { ...s, items }
     : s.type === "gallery" ? { ...s, images }
+    : s.type === "hero" ? {
+    ...s,
+    title: changes.heroTitle ?? s.title,
+    text: changes.heroText ?? s.text,
+  }
+
   : s.type === "contact" ? { ...s, phone, address }
-  : s
+  : s,
+  (changes.color && { color: changes.color }),
 ),
     
   };
@@ -102,6 +129,13 @@ setToken("");
                 onClick={() => setItems([...items, { name: "", price: 0 }])}>
           + Add item
         </button>
+        <textarea className="block w-full border p-2" value={note} maxLength={500}
+          placeholder="e.g. Make it gold and elegant"
+          onChange={(e) => setNote(e.target.value)} />
+<button className="border px-3 py-2 disabled:opacity-50"
+        onClick={applyNote} disabled={busy || !token}>
+  {busy ? "Applying..." : "Apply changes"}
+</button>
         <Turnstile ref={captcha} siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!}
            onSuccess={setToken} onExpire={() => setToken("")} />
         <button className="ml-2 bg-black px-3 py-2 text-white" onClick={submit}>

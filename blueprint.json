@@ -1,0 +1,16 @@
+{
+  "template": "elegant",
+  "name": "Salon",
+  "color": "#B3261E",
+  "sections": [
+    { "type": "hero", "title": "Look your best", "text": "Hair and beauty services in Lucknow" },
+    {
+  "type": "services",
+  "title": "Our services",
+  "items": [
+    { "name": "Haircut", "price": 300 },
+    { "name": "Facial", "price": 800 }
+  ]
+}
+  ]
+}

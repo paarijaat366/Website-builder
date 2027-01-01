@@ -49,6 +49,10 @@ async function Orders() {
         <div key={order.id} className="border p-4">
           <p className="font-bold">{order.blueprint.name}: {order.status}</p>
           <a className="underline" href={`/s/${order.id}`} target="_blank">Open site</a>
+          {order.note && <p className="mt-2">Request: {order.note}</p>}
+{order.unsupported && (
+  <p className="text-yellow-500">Needs custom work: {order.unsupported}</p>
+)}
           <details className="my-3">
             <summary>Preview</summary>
             <Website blueprint={order.blueprint} />

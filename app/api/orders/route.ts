@@ -7,10 +7,10 @@ if (!result.success) {
   console.error("Invalid order:", result.error.issues);
   return Response.json({ error: "Please check your details" }, { status: 400 });
 }
-const { blueprint, email } = result.data;
+const { blueprint, email, note, unsupported } = result.data;
 
   const db = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!);
-  const { error } = await db.from("orders").insert({ blueprint, email });
+  const { error } = await db.from("orders").insert({ blueprint, email, note, unsupported })
 
   if (error) {
     console.error(error);

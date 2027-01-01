@@ -60,7 +60,7 @@ async function applyNote() {
   const res = await fetch("/api/orders", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ blueprint, email, token }),
+    body: JSON.stringify({ blueprint, email, token, note, unsupported: changes.unsupported }),
   });
   captcha.current?.reset();
 setToken("");
